@@ -24,7 +24,7 @@ async function ask(){
 let q=document.getElementById("q").value;
 let chat=document.getElementById("chat");
 chat.innerHTML+="<p><b>You:</b> "+q+"</p>";
-let r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({model:"llama-3.3-70b-versatile",messages:[{role:"user",content:q}]})});
+let r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({model:" llama-3.1-8b-instant",messages:[{role:"user",content:q}]})});
 let d=await r.json();
 chat.innerHTML+="<p><b>Oga AI:</b> "+d.choices[0].message.content+"</p>";
 document.getElementById("q").value="";
