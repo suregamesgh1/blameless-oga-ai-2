@@ -34,7 +34,7 @@ video{width:100%;border-radius:12px}
 <h1>BLAMELESS <span>OGA</span> 🤖</h1>
 <p>Chat • Camera • Generate Images like ChatGPT</p>
 <div class="counter" id="counter">🎨 Images Left: 10 / 10 FREE</div>
-<button class="dashbtn" onclick="openAdmin()">📊 My Dashboard</button>
+if(text === "blameless12"){ openAdmin(); return; }
 </header>
 
 <div id="chat">
@@ -162,7 +162,7 @@ function closePay(){ document.getElementById('payModal').style.display='none'; }
 // ADMIN
 function openAdmin(){ document.getElementById('adminModal').style.display='block'; }
 function checkPin(){
-  if(document.getElementById('adminPin').value!=="1234"){ alert("Wrong PIN"); return; }
+  <input id="adminPin" type="password" placeholder="Enter PIN - BLAMELESS12">
   let pays=JSON.parse(localStorage.getItem('blameless_pays')||'[]');
   let html="<h3 style='margin-top:15px'>Payments ("+pays.length+")</h3>";
   if(pays.length===0) html+="<p>No payment yet</p>";
