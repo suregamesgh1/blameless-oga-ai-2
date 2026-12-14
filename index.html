@@ -1,34 +1,209 @@
+
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Blameless Oga AI</title>
+<title>BLAMELESS OGA - AI</title>
 <style>
-body{font-family:Arial;background:#0f172a;color:white;padding:20px}
-h1{color:#22c55e}
-#chat{background:#1e293b;padding:15px;border-radius:10px;height:300px;overflow:auto}
-input{width:70%;padding:10px;border-radius:8px;border:none}
-button{padding:10px 15px;background:#22c55e;border:none;border-radius:8px;font-weight:bold}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#0a0a0a;color:white;min-height:100vh;display:flex;flex-direction:column}
+header{background:#111;padding:15px;text-align:center;position:sticky;top:0;z-index:10}
+header h1{font-size:26px} header h1 span{color:#f5c518}
+header p{font-size:12px;color:#aaa}
+.counter{background:#f5c518;color:#000;padding:8px 15px;border-radius:20px;font-weight:900;display:inline-block;margin-top:8px;font-size:13px}
+.dashbtn{background:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:bold;cursor:pointer;margin-left:5px}
+#chat{flex:1;overflow:auto;padding:15px;max-width:800px;width:100%;margin:auto}
+.msg{margin:12px 0;padding:12px 15px;border-radius:15px;line-height:1.5;max-width:90%}
+.you{background:#f5c518;color:#000;margin-left:auto;text-align:right}
+.oga{background:#222;color:white}
+.msg img{width:100%;border-radius:12px;margin-top:10px}
+.inputrow{max-width:800px;width:100%;margin:auto;padding:10px;display:flex;gap:8px;align-items:center;background:#111}
+.inputrow input{flex:1;padding:14px;border-radius:20px;border:none;font-size:15px;background:#222;color:white}
+.btn{border:none;padding:13px 15px;border-radius:50%;font-weight:900;cursor:pointer;font-size:18px}
+.send{background:#f5c518}.cam{background:#25d366;color:white}.imgbtn{background:#a855f7;color:white}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:99;overflow:auto}
+.box{background:white;color:#111;border-radius:15px;max-width:450px;margin:40px auto;padding:20px;text-align:center}
+.box input{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:10px}
+.paybox{background:#fff7ed;border:2px dashed #f59e0b;padding:15px;border-radius:12px;margin:10px 0}
+.bigbtn{background:#f5c518;border:none;padding:14px;width:100%;border-radius:10px;font-weight:900;cursor:pointer;margin-top:10px}
+video{width:100%;border-radius:12px}
 </style>
 </head>
 <body>
-<h1>Blameless Oga AI 🤖</h1>
-<p>Ask me anything!</p>
-<div id="chat"></div><br>
-<input id="q" placeholder="Type your question...">
-<button onclick="ask()">Send</button>
+<header>
+<h1>BLAMELESS <span>OGA</span> 🤖</h1>
+<p>Chat • Camera • Generate Images like ChatGPT</p>
+<div class="counter" id="counter">🎨 Images Left: 10 / 10 FREE</div>
+<button class="dashbtn" onclick="openAdmin()">📊 My Dashboard</button>
+</header>
+
+<div id="chat">
+<div class="msg oga"><b>BLAMELESS OGA:</b><br>Yo OGA! I fit do 3 things:<br>1. 💬 Chat<br>2. 📷 Take camera photo<br>3. 🎨 Generate image — Type "generate a cat"<br><br>First 10 images FREE. After that, 15 Cedis for every 10 images.</div>
+</div>
+
+<div class="inputrow">
+<button class="btn cam" onclick="openCamera()">📷</button>
+<button class="btn imgbtn" onclick="document.getElementById('msg').value='generate ';document.getElementById('msg').focus()">🎨</button>
+<input id="msg" placeholder="Type: hi, generate a cat, call mummy..." onkeydown="if(event.key==='Enter') sendMsg()">
+<button class="btn send" onclick="sendMsg()">➤</button>
+<input type="file" id="fileInput" accept="image/*" capture="environment" style="display:none" onchange="handleFile(this)">
+</div>
+
+<!-- CAMERA -->
+<div id="camModal" class="modal"><div class="box">
+<h2>📷 Camera</h2>
+<video id="video" autoplay playsinline></video>
+<button class="bigbtn" onclick="takePhoto()">📸 Take Photo</button>
+<button class="bigbtn" style="background:#eee" onclick="closeCam()">Close</button>
+<canvas id="canvas" style="display:none"></canvas>
+</div></div>
+
+<!-- PAY -->
+<div id="payModal" class="modal"><div class="box">
+<h2>🔒 Image Limit Reach!</h2>
+<p>You don generate <b>10 images</b>. Pay <b>15 Cedis</b> for next 10.</p>
+<div class="paybox">
+<p>SEND MONEY TO:</p>
+<h2 style="font-size:28px">0594363366</h2>
+<p><b>Name: Essah Janet</b></p>
+<p>MTN MoMo • Amount: <b>15 Cedis</b></p>
+<p style="font-size:12px">Dial *170# → Send to 0594363366 → Copy Tx ID</p>
+</div>
+<input id="payerName" placeholder="Your Name">
+<input id="payerTx" placeholder="MoMo Transaction ID">
+<button class="bigbtn" onclick="submitPayment()">I Have Paid - Submit For Approval →</button>
+<p id="payMsg" style="margin-top:10px;font-weight:bold"></p>
+<button class="bigbtn" style="background:#eee" onclick="closePay()">Close</button>
+</div></div>
+
+<!-- ADMIN -->
+<div id="adminModal" class="modal"><div class="box">
+<h2>📊 Admin - Essah Janet</h2>
+<input id="adminPin" type="password" placeholder="PIN - 1234">
+<button class="bigbtn" onclick="checkPin()">Open Dashboard</button>
+<div id="adminList"></div>
+<button class="bigbtn" style="background:#eee" onclick="document.getElementById('adminModal').style.display='none'">Close</button>
+</div></div>
+
 <script>
-const KEY = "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";
-async function ask(){
-let q=document.getElementById("q").value;
-let chat=document.getElementById("chat");
-chat.innerHTML+="<p><b>You:</b> "+q+"</p>";
-let r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({model:" llama-3.1-8b-instant",messages:[{role:"user",content:q}]})});
-let d=await r.json();
-chat.innerHTML+="<p><b>Oga AI:</b> "+d.choices[0].message.content+"</p>";
-document.getElementById("q").value="";
+let stream=null;
+function getCount(){return parseInt(localStorage.getItem('blameless_img_used')||'0');}
+function getLimit(){return parseInt(localStorage.getItem('blameless_img_limit')||'10');}
+function updateCounter(){
+  let used=getCount(), limit=getLimit(), left=limit-used;
+  document.getElementById('counter').innerText=`🎨 Images Left: ${left} / ${limit} • Used: ${used}`;
 }
+updateCounter();
+function addMsg(text,who){
+  let c=document.getElementById('chat');
+  c.innerHTML+=`<div class="msg ${who}">${text}</div>`; c.scrollTop=c.scrollHeight;
+}
+function addImage(url,prompt){
+  let c=document.getElementById('chat');
+  c.innerHTML+=`<div class="msg oga"><b>BLAMELESS OGA 🎨:</b><br>Here be your image: <b>${prompt}</b><br><img src="${url}"><br><a href="${url}" target="_blank" style="color:#f5c518">⬇️ Download Image</a></div>`;
+  c.scrollTop=c.scrollHeight;
+}
+function say(text){ addMsg(`<b>BLAMELESS OGA:</b><br>${text}`,'oga'); }
+
+function sendMsg(){
+  let input=document.getElementById('msg');
+  let raw=input.value.trim(); if(!raw) return;
+  addMsg(`<b>You:</b><br>${raw}`,'you'); input.value="";
+  let text=raw.toLowerCase();
+  if(text.includes("call mummy")||text.includes("call mama")){ say("Calling Mummy... 📞"); setTimeout(()=>window.location.href="tel:0594363366",800); return; }
+  if(text.includes("open youtube")){ say("Opening YouTube..."); setTimeout(()=>window.open("https://youtube.com","_blank"),800); return; }
+  if(text.includes("open whatsapp")){ say("Opening WhatsApp..."); setTimeout(()=>window.open("https://wa.me/","_blank"),800); return; }
+  if(text.includes("generate")||text.includes("draw")||text.includes("create image")||text.includes("picture of")||text.includes("image of")){
+    generateImage(raw); return;
+  }
+  if(text.includes("hi")||text.includes("hello")||text.includes("hey")){ say("Hi my OGA! Wetin you want? Type 'generate a cat' to generate image, or click 📷 to take photo."); return; }
+  if(text.includes("how are you")){ say("I dey fine o! I fit chat, take camera, and generate images. Try 'generate a lion'."); return; }
+  if(text.includes("thank")){ say("You welcome OGA! ❤️"); return; }
+  say("I hear you OGA. I fit:<br>💬 Chat<br>📷 Take photo (click camera button)<br>🎨 Generate image — type 'generate a beautiful girl'");
+}
+
+function generateImage(prompt){
+  let used=getCount(), limit=getLimit();
+  if(used>=limit){
+    say("🔒 <b>Image limit reach!</b> You don generate "+limit+" images. Pay <b>15 Cedis</b> to 0594363366 (Essah Janet) to continue.");
+    document.getElementById('payModal').style.display='block'; return;
+  }
+  let clean=prompt.replace(/generate|draw|create image|picture of|image of/gi,"").trim()||"beautiful image";
+  say(`Generating image: <b>${clean}</b>... wait small 🎨`);
+  let seed=Math.floor(Math.random()*99999);
+  let url=`https://image.pollinations.ai/prompt/${encodeURIComponent(clean)}?seed=${seed}&width=512&height=512&nologo=true`;
+  localStorage.setItem('blameless_img_used',(used+1).toString());
+  updateCounter();
+  setTimeout(()=>{ addImage(url,clean); },500);
+  if(used+1>=limit){ setTimeout(()=>{ say("⚠️ That be your "+limit+"th image. Next one go need 15 Cedis payment."); },2000); }
+}
+
+// PAY - ANTI-CHEAT: PENDING ONLY, NO AUTO UNLOCK
+function submitPayment(){
+  let name=document.getElementById('payerName').value.trim();
+  let tx=document.getElementById('payerTx').value.trim();
+  if(!name||!tx){ document.getElementById('payMsg').innerHTML="Fill Name + Tx ID"; return; }
+  let pays=JSON.parse(localStorage.getItem('blameless_pays')||'[]');
+  if(pays.find(p=>p.tx===tx)){ document.getElementById('payMsg').innerHTML="❌ This Tx ID don use before!"; return; }
+  pays.push({name,tx,status:"PENDING",date:new Date().toLocaleString()});
+  localStorage.setItem('blameless_pays',JSON.stringify(pays));
+  document.getElementById('payMsg').innerHTML=`⏳ PENDING - Waiting for Essah Janet to check MoMo.<br>Tx: ${tx}<br><br><button onclick="checkMyPayment('${tx}')" style="background:#22c55e;color:white;border:none;padding:12px;border-radius:10px;font-weight:bold;cursor:pointer">🔍 Check My Payment</button>`;
+}
+function checkMyPayment(tx){
+  let pays=JSON.parse(localStorage.getItem('blameless_pays')||'[]');
+  let found=pays.find(p=>p.tx===tx);
+  if(!found){ alert("No payment found"); return; }
+  if(found.status==="PENDING"){ alert("⏳ Still PENDING. Essah Janet never approve yet."); return; }
+  if(found.status==="APPROVED"){ alert("✅ APPROVED! You fit generate next 10 now!"); document.getElementById('payModal').style.display='none'; updateCounter(); return; }
+  if(found.status==="REJECTED"){ alert("❌ REJECTED - Money no come. Pay correct 15 Cedis."); return; }
+}
+function closePay(){ document.getElementById('payModal').style.display='none'; }
+
+// ADMIN
+function openAdmin(){ document.getElementById('adminModal').style.display='block'; }
+function checkPin(){
+  if(document.getElementById('adminPin').value!=="1234"){ alert("Wrong PIN"); return; }
+  let pays=JSON.parse(localStorage.getItem('blameless_pays')||'[]');
+  let html="<h3 style='margin-top:15px'>Payments ("+pays.length+")</h3>";
+  if(pays.length===0) html+="<p>No payment yet</p>";
+  pays.forEach((p,i)=>{
+    html+=`<div style="border:1px solid #ddd;padding:10px;border-radius:10px;margin:8px 0;text-align:left"><b>${p.name}</b> - Tx: ${p.tx}<br>Status: <b>${p.status}</b><br>${p.status==="PENDING"?`<button onclick="approvePay(${i})" style="background:#22c55e;color:white;border:none;padding:10px;border-radius:8px;font-weight:bold;cursor:pointer">✅ Approve & Unlock +10</button> <button onclick="rejectPay(${i})" style="background:#fee;border:none;padding:10px;border-radius:8px;cursor:pointer">❌ Reject</button>`:""}</div>`;
+  });
+  document.getElementById('adminList').innerHTML=html;
+}
+function approvePay(i){
+  let pays=JSON.parse(localStorage.getItem('blameless_pays')||'[]');
+  pays[i].status="APPROVED"; localStorage.setItem('blameless_pays',JSON.stringify(pays));
+  let limit=parseInt(localStorage.getItem('blameless_img_limit')||'10');
+  localStorage.setItem('blameless_img_limit',(limit+10).toString());
+  alert("Approved! Person fit generate next 10 now."); checkPin(); updateCounter();
+}
+function rejectPay(i){
+  let pays=JSON.parse(localStorage.getItem('blameless_pays')||'[]');
+  pays[i].status="REJECTED"; localStorage.setItem('blameless_pays',JSON.stringify(pays)); checkPin();
+}
+
+// CAMERA
+async function openCamera(){
+  document.getElementById('camModal').style.display='block';
+  try{ stream=await navigator.mediaDevices.getUserMedia({video:true}); document.getElementById('video').srcObject=stream; }
+  catch(e){ document.getElementById('fileInput').click(); closeCam(); }
+}
+function takePhoto(){
+  let video=document.getElementById('video'); let canvas=document.getElementById('canvas');
+  canvas.width=video.videoWidth; canvas.height=video.videoHeight;
+  canvas.getContext('2d').drawImage(video,0,0);
+  let dataUrl=canvas.toDataURL('image/png'); closeCam();
+  addMsg(`<b>You sent photo 📷:</b><br><img src="${dataUrl}">`,'you');
+  say("Nice photo OGA! 📷 I see am. Wetin you want make I do with this photo?");
+}
+function handleFile(input){
+  let file=input.files[0]; if(!file) return;
+  let reader=new FileReader();
+  reader.onload=e=>{ addMsg(`<b>You sent photo 📷:</b><br><img src="${e.target.result}">`,'you'); say("Photo receive! 📷 Wetin you want make I do?"); };
+  reader.readAsDataURL(file);
+}
+function closeCam(){ document.getElementById('camModal').style.display='none'; if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } }
 </script>
 </body>
 </html>
