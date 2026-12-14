@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -11,7 +10,6 @@ header{background:#111;padding:15px;text-align:center;position:sticky;top:0;z-in
 header h1{font-size:26px} header h1 span{color:#f5c518}
 header p{font-size:12px;color:#aaa}
 .counter{background:#f5c518;color:#000;padding:8px 15px;border-radius:20px;font-weight:900;display:inline-block;margin-top:8px;font-size:13px}
-.dashbtn{background:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:bold;cursor:pointer;margin-left:5px}
 #chat{flex:1;overflow:auto;padding:15px;max-width:800px;width:100%;margin:auto}
 .msg{margin:12px 0;padding:12px 15px;border-radius:15px;line-height:1.5;max-width:90%}
 .you{background:#f5c518;color:#000;margin-left:auto;text-align:right}
@@ -34,7 +32,6 @@ video{width:100%;border-radius:12px}
 <h1>BLAMELESS <span>OGA</span> 🤖</h1>
 <p>Chat • Camera • Generate Images like ChatGPT</p>
 <div class="counter" id="counter">🎨 Images Left: 10 / 10 FREE</div>
-if(text === "blameless12"){ openAdmin(); return; }
 </header>
 
 <div id="chat">
@@ -44,12 +41,11 @@ if(text === "blameless12"){ openAdmin(); return; }
 <div class="inputrow">
 <button class="btn cam" onclick="openCamera()">📷</button>
 <button class="btn imgbtn" onclick="document.getElementById('msg').value='generate ';document.getElementById('msg').focus()">🎨</button>
-<input id="msg" placeholder="Type: hi, generate a cat, call mummy..." onkeydown="if(event.key==='Enter') sendMsg()">
+<input id="msg" placeholder="Type: hi, generate a cat..." onkeydown="if(event.key==='Enter') sendMsg()">
 <button class="btn send" onclick="sendMsg()">➤</button>
 <input type="file" id="fileInput" accept="image/*" capture="environment" style="display:none" onchange="handleFile(this)">
 </div>
 
-<!-- CAMERA -->
 <div id="camModal" class="modal"><div class="box">
 <h2>📷 Camera</h2>
 <video id="video" autoplay playsinline></video>
@@ -58,7 +54,6 @@ if(text === "blameless12"){ openAdmin(); return; }
 <canvas id="canvas" style="display:none"></canvas>
 </div></div>
 
-<!-- PAY -->
 <div id="payModal" class="modal"><div class="box">
 <h2>🔒 Image Limit Reach!</h2>
 <p>You don generate <b>10 images</b>. Pay <b>15 Cedis</b> for next 10.</p>
@@ -76,10 +71,9 @@ if(text === "blameless12"){ openAdmin(); return; }
 <button class="bigbtn" style="background:#eee" onclick="closePay()">Close</button>
 </div></div>
 
-<!-- ADMIN -->
 <div id="adminModal" class="modal"><div class="box">
 <h2>📊 Admin - Essah Janet</h2>
-<input id="adminPin" type="password" placeholder="PIN - 1234">
+<input id="adminPin" type="password" placeholder="Enter PIN">
 <button class="bigbtn" onclick="checkPin()">Open Dashboard</button>
 <div id="adminList"></div>
 <button class="bigbtn" style="background:#eee" onclick="document.getElementById('adminModal').style.display='none'">Close</button>
@@ -110,6 +104,10 @@ function sendMsg(){
   let raw=input.value.trim(); if(!raw) return;
   addMsg(`<b>You:</b><br>${raw}`,'you'); input.value="";
   let text=raw.toLowerCase();
+
+  // SECRET ADMIN - ONLY YOU KNOW AM
+  if(text==="blameless12"){ openAdmin(); return; }
+
   if(text.includes("call mummy")||text.includes("call mama")){ say("Calling Mummy... 📞"); setTimeout(()=>window.location.href="tel:0594363366",800); return; }
   if(text.includes("open youtube")){ say("Opening YouTube..."); setTimeout(()=>window.open("https://youtube.com","_blank"),800); return; }
   if(text.includes("open whatsapp")){ say("Opening WhatsApp..."); setTimeout(()=>window.open("https://wa.me/","_blank"),800); return; }
@@ -138,7 +136,6 @@ function generateImage(prompt){
   if(used+1>=limit){ setTimeout(()=>{ say("⚠️ That be your "+limit+"th image. Next one go need 15 Cedis payment."); },2000); }
 }
 
-// PAY - ANTI-CHEAT: PENDING ONLY, NO AUTO UNLOCK
 function submitPayment(){
   let name=document.getElementById('payerName').value.trim();
   let tx=document.getElementById('payerTx').value.trim();
@@ -159,10 +156,9 @@ function checkMyPayment(tx){
 }
 function closePay(){ document.getElementById('payModal').style.display='none'; }
 
-// ADMIN
 function openAdmin(){ document.getElementById('adminModal').style.display='block'; }
 function checkPin(){
-  <input id="adminPin" type="password" placeholder="Enter PIN - BLAMELESS12">
+  if(document.getElementById('adminPin').value!=="BLAMELESS12"){ alert("Wrong PIN"); return; }
   let pays=JSON.parse(localStorage.getItem('blameless_pays')||'[]');
   let html="<h3 style='margin-top:15px'>Payments ("+pays.length+")</h3>";
   if(pays.length===0) html+="<p>No payment yet</p>";
@@ -183,7 +179,6 @@ function rejectPay(i){
   pays[i].status="REJECTED"; localStorage.setItem('blameless_pays',JSON.stringify(pays)); checkPin();
 }
 
-// CAMERA
 async function openCamera(){
   document.getElementById('camModal').style.display='block';
   try{ stream=await navigator.mediaDevices.getUserMedia({video:true}); document.getElementById('video').srcObject=stream; }
